@@ -64,10 +64,11 @@ Open <http://localhost:8000>. Sign in as `zara@example.org`, who has a request w
 | [docs/architecture.md](docs/architecture.md) | Learn how the code is organised and why |
 | [docs/SPEC.md](docs/SPEC.md) | See every requirement and the plan |
 | [SECURITY.md](SECURITY.md) | Report a security problem in private |
-| [GOVERNANCE.md](GOVERNANCE.md) | See who decides, and who may use the name |
 
 ## License
 
 [AGPL-3.0-or-later](LICENSE). You may use, change and sell this software. If you change it and run it for other people, you must offer them your changed source code. Set `SOURCE_CODE_URL` to add that link to every page.
+
+The license covers the code. It does not cover the name "Karaya Lo" or its logo, so give your own community its own name.
 
 The fonts, the map library and their licenses are in `karayalo/static`. The photos come from Unsplash and have [their own license and credits](karayalo/static/img/photos/CREDITS.md).

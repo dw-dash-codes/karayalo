@@ -437,19 +437,19 @@ Publish the repository once a complete rental works from start to finish. Finish
 ### License
 **AGPL-3.0-or-later.** Anyone may use, change and sell the software. Someone who [changes it and runs it for others](https://choosealicense.com/licenses/agpl-3.0/) must offer their users the changed source code. MIT is simpler and some companies prefer it, but it would allow a closed copy.
 
-The founder can still earn from a hosted service, support, or fees in their own community. The license covers code and not the name, so `GOVERNANCE.md` says who may use "Karaya Lo".
+The founder can still earn from a hosted service, support, or fees in their own community. The license covers the code and not the name "Karaya Lo".
 
 Contributors keep their copyright and sign off commits with a Developer Certificate of Origin. **Consequence:** the project could not later be relicensed without every contributor's agreement.
 
 ### Files needed at publication
-`README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `GOVERNANCE.md`, `CHANGELOG.md`, issue and pull-request templates, an architecture guide, demo data and screenshots.
+`README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, issue and pull-request templates, an architecture guide, demo data and screenshots.
 
 ### Welcoming contributors
 - A new contributor can run the project with demo data in under 15 minutes.
 - Issues state the problem, expected result, relevant files and how to test.
 - Labels: `good first issue`, `help wanted`, `needs design`, `needs discussion`, plus one for each code area.
 - Reply to every new issue and pull request within three days.
-- The founder makes final decisions at first. `GOVERNANCE.md` explains how regular contributors become maintainers.
+- The founder makes final decisions at first. Rules for becoming a maintainer come when there are regular contributors.
 - Maintainers review all changes to sign-in, permissions, rental states and personal data with extra care.
 
 ### First public issues
