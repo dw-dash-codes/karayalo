@@ -1,0 +1,13 @@
+# Start from nothing, so that a secret or a photo can never end up in the image.
+*
+!assets
+!karayalo
+!config
+!deploy
+!LICENSE
+!manage.py
+!pyproject.toml
+!README.md
+!uv.lock
+**/__pycache__
+karayalo/static/css/app.css

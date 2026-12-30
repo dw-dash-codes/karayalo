@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Moderation" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Moderation" %}</h1>
+  <h2>{% translate "Reports and appeals" %}</h2>
+  <ul class="my-items">
+    {% for report in reports %}<li><div><h3><a href="{% url "trust:report_detail" report.pk %}">{{ report.get_kind_display }}: {{ report.person.display_name }}</a></h3><p>{% if report.kind == "appeal" %}{{ report.text|truncatechars:80 }}{% else %}{{ report.get_reason_display }}{% endif %}</p><p class="help">{{ report.made_at|date:"j F, H:i" }}</p></div></li>{% empty %}<li><p>{% translate "No open reports." %}</p></li>{% endfor %}
+  </ul>
+  <h2 class="mt-12">{% translate "Rentals that need a decision" %}</h2>
+  <ul class="my-items">
+    {% for rental in rentals %}<li><div><h3><a href="{% url "rentals:moderate" rental.public_id %}">{{ rental.title }}</a></h3><p>{{ rental.get_attention_display }}</p><p class="help">{% blocktranslate with owner=rental.owner.display_name borrower=rental.borrower.display_name when=rental.attention_since|date:"j F, H:i" %}{{ owner }} and {{ borrower }}, since {{ when }}{% endblocktranslate %}</p></div></li>{% empty %}<li><p>{% translate "No rentals need you now." %}</p></li>{% endfor %}
+  </ul>
+  {% if joining %}
+    <h2 class="mt-12">{% translate "Waiting to join" %}</h2>
+    <ul class="my-items">
+      {% for person in joining %}<li><div><h3><a href="{% url "trust:person_detail" person.public_id %}">{{ person.display_name }}</a></h3><p>{{ person.email }}</p><p class="help">{{ person.date_joined|date:"j F, H:i" }}</p></div><form method="post" action="{% url "trust:approve" person.public_id %}">{% csrf_token %}<button class="button button-quiet" type="submit">{% blocktranslate with name=person.display_name %}Approve {{ name }}{% endblocktranslate %}</button></form></li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% if suspended %}
+    <h2 class="mt-12">{% translate "Suspended people" %}</h2>
+    <ul class="my-items">
+      {% for person in suspended %}<li><div><h3><a href="{% url "trust:person_detail" person.public_id %}">{{ person.display_name }}</a></h3><p>{% if person.suspended_until %}{% blocktranslate with when=person.suspended_until|date:"j F Y" %}Until {{ when }}{% endblocktranslate %}{% else %}{% translate "Banned" %}{% endif %}</p></div></li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

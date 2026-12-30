@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Ask to rent" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate %}Ask to rent {{ item }}{% endblocktranslate %}</h1>
+    <p class="lead">{% include "components/dates.html" %}</p>
+    {% include "components/sums.html" with days=quote.days rent=quote.rent deposit=item.deposit total=quote.total currency=item.currency %}
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% include "components/field.html" with field=form.text %}
+      <div class="aside">
+        <p>{% blocktranslate with name=item.owner.display_name %}Pay nothing now. If {{ name }} agrees, you pay them when you collect the item.{% endblocktranslate %}</p>
+        {% if item.deposit %}<p>{% blocktranslate with community=community.name %}The owner holds your deposit during the rental. If they do not give it back, a moderator can suspend their account, but {{ community }} cannot get the money back for you.{% endblocktranslate %}</p>{% endif %}
+      </div>
+      <div class="actions"><button class="button" type="submit">{% translate "Send request" %}</button><a href="{{ item.get_absolute_url }}?start={{ first|date:"Y-m-d" }}&amp;end={{ last|date:"Y-m-d" }}">{% translate "Back to the item" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

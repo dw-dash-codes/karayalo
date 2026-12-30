@@ -1,0 +1,5 @@
+# Shell scripts must keep Unix line endings, or they fail inside Docker.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.webp binary

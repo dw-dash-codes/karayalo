@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block head_title %}{{ item }}{% endblock %}
+{% block description %}{{ item.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+  {% if is_owner %}
+    <section class="owner-bar" aria-label="{% translate "Manage this item" %}">
+      <p><strong>{{ item.get_status_display }}.</strong> {% if item.hidden_at %}{% translate "A moderator hid this item, so only you can see it." %}{% elif item.status == "active" and item.owner.is_member %}{% translate "Everyone can see this item." %}{% else %}{% translate "Only you can see this item." %}{% endif %}</p>
+      {% if item.hidden_reason %}<p>{% translate "Reason:" %} {{ item.hidden_reason }}</p>{% endif %}
+      <ul>
+        <li><a href="{% url "listings:details" item.public_id %}">{% translate "Edit details" %}</a></li>
+        <li><a href="{% url "listings:photos" item.public_id %}">{% translate "Photos" %}</a></li>
+        <li><a href="{% url "listings:dates" item.public_id %}">{% translate "Block dates" %}</a></li>
+        <li><form method="post" action="{% url "listings:status" item.public_id %}">{% csrf_token %}{% if item.status == "active" %}<button class="link-button" name="action" value="pause">{% translate "Pause" %}</button>{% else %}<button class="link-button" name="action" value="list">{% translate "List it" %}</button>{% endif %}</form></li>
+        <li><a href="{% url "listings:delete" item.public_id %}">{% translate "Delete" %}</a></li>
+      </ul>
+    </section>
+  {% endif %}
+  <div class="item">
+    <div class="item-photos">
+      <ul class="gallery" tabindex="0" aria-label="{% translate "Photos" %}">
+        {% for photo in item.photos.all %}<li><img src="{{ photo.image.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt }}"{% if not forloop.first %} loading="lazy"{% endif %}></li>{% endfor %}
+      </ul>
+      {% with count=item.photos.all|length %}{% if count > 1 %}<p class="help">{% blocktranslate %}{{ count }} photos. Scroll sideways to see them all.{% endblocktranslate %}</p>{% endif %}{% endwith %}
+    </div>
+    <div class="item-main">
+      <h1>{{ item }}</h1>
+      <p class="item-price">{% if item.is_free %}{% translate "Free to borrow" %}{% else %}{% blocktranslate with price=item.daily_price|money:item.currency %}{{ price }} a day{% endblocktranslate %}{% endif %}</p>
+      <p>{% if item.deposit %}{% blocktranslate with deposit=item.deposit|money:item.currency %}Plus a {{ deposit }} deposit, which you get back when the item returns in the agreed condition.{% endblocktranslate %}{% else %}{% translate "The owner asks for no deposit." %}{% endif %}</p>
+
+      {% if not is_owner %}{% with rating=item.owner.rating %}<p class="from">{% if item.owner.photo %}<img src="{{ item.owner.photo.url }}" width="40" height="40" alt="">{% endif %}<span>{% translate "From" %} <a href="{{ item.owner.get_absolute_url }}">{{ item.owner.display_name }}</a>, {% include "components/rating.html" with average=rating.average count=rating.count %}</span></p>{% endwith %}{% endif %}
+
+      <section class="quote">
+        <h2>{% translate "Check your dates" %}</h2>
+        <form novalidate>
+          <div class="date-pair">{% include "components/field.html" with field=form.start %}{% include "components/field.html" with field=form.end %}</div>
+          {{ form.non_field_errors }}
+          <button class="button{% if quote and not is_owner %} button-quiet{% endif %}" type="submit">{% translate "See the cost" %}</button>
+        </form>
+        <div role="status">
+          {% if problem %}<p class="quote-problem">{{ problem }}</p>{% endif %}
+          {% if quote %}
+            {% include "components/sums.html" with days=quote.days rent=quote.rent deposit=item.deposit total=quote.total currency=item.currency %}
+            {% if not is_owner %}<a class="button" href="{% url "rentals:request" item.public_id %}?start={{ form.cleaned_data.start|date:"Y-m-d" }}&amp;end={{ form.cleaned_data.end|date:"Y-m-d" }}">{% translate "Ask to rent" %}</a><p class="help">{% translate "You write to the owner first. Nothing is reserved or paid yet." %}</p>{% endif %}
+          {% endif %}
+        </div>
+      </section>
+
+      <section>
+        <h2>{% translate "About this item" %}</h2>
+        <dl class="facts">
+          <div><dt>{% translate "Condition" %}</dt><dd>{{ item.get_condition_display }}</dd></div>
+          {% for answer in item.answers.all %}<div><dt>{{ answer.question.label }}</dt><dd>{{ answer.value }}</dd></div>{% endfor %}
+          <div><dt>{% translate "Category" %}</dt><dd><a href="{% url "listings:results" %}?category={{ item.category.slug }}">{{ item.category }}</a></dd></div>
+          <div><dt>{% translate "Area" %}</dt><dd>{{ item.area }}</dd></div>
+          <div><dt>{% translate "Rental length" %}</dt><dd>{% if item.min_days == item.max_days %}{% blocktranslate count days=item.min_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}{% else %}{% blocktranslate with min=item.min_days max=item.max_days %}{{ min }} to {{ max }} days{% endblocktranslate %}{% endif %}</dd></div>
+        </dl>
+        <div class="prose">{{ item.description|linebreaks }}</div>
+      </section>
+
+      <section>
+        <h2>{% translate "The owner" %}</h2>
+        {% include "components/person.html" with person=item.owner %}
+        {% if not is_owner %}<p><a href="{% url "trust:report_listing" item.public_id %}">{% translate "Report this item" %}</a></p>{% endif %}
+      </section>
+    </div>
+  </div>
+  <section class="item-calendar">
+    <h2>{% translate "Free days" %}</h2>
+    <p class="help">{% translate "Crossed-out days are not free." %}</p>
+    {% include "components/calendar.html" %}
+  </section>
+{% endblock %}

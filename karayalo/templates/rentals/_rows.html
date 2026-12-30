@@ -1,0 +1,12 @@
+{% load i18n %}<ul class="my-items">
+  {% for row in rows %}
+    <li>
+      {% with photo=row.rental.listing.cover %}{% if photo %}<img src="{{ photo.small.url }}" width="96" height="96" alt="">{% endif %}{% endwith %}
+      <div>
+        <h3><a href="{{ row.rental.get_absolute_url }}">{{ row.rental.title }}</a></h3>
+        <p>{{ row.step.title }}{% if row.can_review %}. <a href="{% url "trust:review" row.rental.public_id %}">{% translate "Write a review" %}</a>{% endif %}</p>
+        <p class="help">{% include "components/dates.html" with first=row.rental.first_day last=row.rental.last_day %}. {% if row.lending %}{% blocktranslate with name=row.other.display_name %}Lending to {{ name }}{% endblocktranslate %}{% else %}{% blocktranslate with name=row.other.display_name %}Borrowing from {{ name }}{% endblocktranslate %}{% endif %}{% if row.unread %}. <strong>{% translate "New message" %}</strong>{% endif %}</p>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

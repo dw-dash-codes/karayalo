@@ -1,0 +1,3 @@
+{% load i18n %}<ol class="events">
+  {% for event in events %}<li><p><strong>{{ event.get_kind_display }}</strong>{% if event.actor %}, {% if event.actor == rental.owner or event.actor == rental.borrower or for_moderator %}{{ event.actor.display_name }}{% else %}{% translate "a moderator" %}{% endif %}{% endif %}</p><p class="help"><time datetime="{{ event.at|date:"c" }}">{{ event.at|date:"j F Y, H:i" }}</time></p>{% if event.text %}{{ event.text|linebreaks }}{% endif %}</li>{% endfor %}
+</ol>

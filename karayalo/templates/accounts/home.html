@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Your account" %}{% endblock %}
+{% block content %}
+  <h1>{% blocktranslate with name=user.display_name %}Hello, {{ name }}{% endblocktranslate %}</h1>
+  {% if user.is_suspended %}
+    <p class="notice notice-error">{% if user.suspended_until %}{% blocktranslate with when=user.suspended_until|date:"j F Y" %}Your account is suspended until {{ when }}.{% endblocktranslate %}{% else %}{% translate "Your account is banned." %}{% endif %} <a href="{% url "trust:suspended" %}">{% translate "See why, and how to appeal" %}</a></p>
+  {% elif user.deletion_requested_at %}
+    <div class="notice">{% include "accounts/_leaving.html" %}</div>
+  {% elif not user.is_approved %}
+    <p class="notice">{% blocktranslate with name=community.name %}A moderator needs to approve your account before others can see your profile. {{ name }} checks each new person by hand.{% endblocktranslate %}</p>
+  {% else %}
+    <p class="lead">{% translate "Rent something nearby, or lend what you rarely use." %}</p>
+  {% endif %}
+  <ul class="link-list">
+    {% if user.is_approved %}<li><a href="{% url "rentals:list" %}">{% translate "Your rentals" %}</a><p>{% translate "Requests, handovers and returns" %}</p></li>{% endif %}
+    {% if user.is_member %}
+      <li><a href="{% url "listings:my_items" %}">{% translate "Your items" %}</a><p>{% translate "List something, change it or block dates" %}</p></li>
+      <li><a href="{% url "listings:saved_searches" %}">{% translate "Saved searches" %}</a><p>{% translate "Get an email when a match is listed" %}</p></li>
+    {% endif %}
+    <li><a href="{% url "accounts:edit_profile" %}">{% translate "Edit your profile" %}</a><p>{% translate "Name, area and a few words about you" %}</p></li>
+    {% if user.is_member %}<li><a href="{{ user.get_absolute_url }}">{% translate "See your public profile" %}</a><p>{% translate "Exactly what other people see" %}</p></li>{% endif %}
+    <li><a href="{% url "accounts:emails" %}">{% translate "Email choices" %}</a><p>{% translate "Which emails we send you" %}</p></li>
+    <li><a href="{% url "account_email" %}">{% translate "Change your email" %}</a><p>{{ user.email }}</p></li>
+    <li><a href="{% url "mfa_index" %}">{% translate "Two-factor sign-in" %}</a><p>{% translate "Ask for a code from your phone as well" %}</p></li>
+    <li><a href="{% url "usersessions_list" %}">{% translate "Signed-in devices" %}</a><p>{% translate "Sign out anywhere you do not recognise" %}</p></li>
+    <li><a href="{% url "accounts:blocked" %}">{% translate "Blocked people" %}</a><p>{% translate "See and change who you blocked" %}</p></li>
+    <li><a href="{% url "accounts:data" %}">{% translate "Download your data" %}</a><p>{% translate "Everything you gave us, in one file" %}</p></li>
+    {% if not user.deletion_requested_at %}<li><a href="{% url "accounts:delete" %}">{% translate "Delete your account" %}</a><p>{% translate "See what is deleted first" %}</p></li>{% endif %}
+    {% if user.is_staff and not user.is_suspended %}<li><a href="{% url "trust:moderation" %}">{% translate "Moderation" %}</a><p>{% translate "Reports, appeals and rentals to decide" %}</p></li><li><a href="{% url "admin:index" %}">{% translate "Admin site" %}</a><p>{% translate "Community settings and people" %}</p></li>{% endif %}
+  </ul>
+  <form method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="button button-quiet" type="submit">{% translate "Sign out" %}</button></form>
+{% endblock %}

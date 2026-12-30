@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Your account will be deleted" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "You asked us to delete your account" %}</h1>
+    {% include "accounts/_leaving.html" %}
+  </div>
+{% endblock %}

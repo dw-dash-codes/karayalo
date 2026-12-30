@@ -1,0 +1,7 @@
+{% extends "account/base_confirm_code.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Enter your code" %}{% endblock %}
+{% block title %}{% translate "Check your email" %}{% endblock %}
+{% block recipient %}{% if email %}{{ email }}{% else %}{{ phone }}{% endif %}{% endblock %}
+{% block action_url %}{% url "account_confirm_reauthentication_code" %}{% endblock %}
+{% block extra_tags %}login{% endblock %}

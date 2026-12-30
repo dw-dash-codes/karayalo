@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Delete item" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate %}Delete {{ item }}?{% endblocktranslate %}</h1>
+    <p>{% translate "This removes the item and its photos for good. To hide it for a while, pause it instead." %}</p>
+    <form method="post">{% csrf_token %}<div class="actions"><button class="button" type="submit">{% translate "Delete item" %}</button><a href="{{ item.get_absolute_url }}">{% translate "Keep it" %}</a></div></form>
+  </div>
+{% endblock %}

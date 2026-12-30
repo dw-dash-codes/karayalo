@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ report }}{% endblock %}
+{% block content %}
+  <h1>{{ report.get_kind_display }}: {{ report.person.display_name }}</h1>
+  <dl class="facts narrow">
+    <div><dt>{% translate "Person" %}</dt><dd>{% if report.person.deleted_at %}{{ report.person.display_name }}{% else %}<a href="{% url "trust:person_detail" report.person.public_id %}">{% translate "See their history" %}</a>{% endif %}</dd></div>
+    {% if report.kind != "appeal" %}
+      <div><dt>{% translate "Reason" %}</dt><dd>{{ report.get_reason_display }}</dd></div>
+      <div><dt>{% translate "Reported by" %}</dt><dd>{{ report.reporter.display_name }}</dd></div>
+      {% if report.review %}<div><dt>{% translate "Review of" %}</dt><dd>{{ report.review.subject.display_name }}</dd></div>{% endif %}
+    {% endif %}
+    <div><dt>{% translate "Sent" %}</dt><dd>{{ report.made_at|date:"j F Y, H:i" }}</dd></div>
+  </dl>
+  {% if report.text %}<section class="rental-part"><h2>{% if report.kind == "appeal" %}{% translate "What they say" %}{% else %}{% translate "What the reporter says" %}{% endif %}</h2><div class="prose">{{ report.text|linebreaks }}</div></section>{% endif %}
+  <section class="rental-part">
+    <h2>{% if report.kind == "appeal" %}{% translate "Why they were suspended" %}{% else %}{% translate "What was reported" %}{% endif %}</h2>
+    <div class="prose">{{ report.copy|linebreaks }}</div>
+    {% if report.kind == "listing" %}
+      {% if report.listing %}
+        <p class="help">{% translate "This is the text at the time of the report. Below are the photos as they are now." %}</p>
+        <ul class="record-photos">{% for photo in report.listing.photos.all %}<li><img src="{{ photo.small.url }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" alt="{{ photo.alt }}"></li>{% endfor %}</ul>
+      {% else %}<p class="help">{% translate "The item was deleted after the report." %}</p>{% endif %}
+    {% elif report.kind == "person" and report.person.photo %}<img class="portrait" src="{{ report.person.photo.url }}" width="112" height="112" alt="{% translate "Their profile photo now" %}">
+    {% endif %}
+  </section>
+  {% if conversation is not None %}<section class="rental-part"><h2>{% translate "Conversation" %}</h2><p class="help">{% translate "The audit log records that you opened this." %}</p>{% include "rentals/_conversation.html" with for_moderator=True %}</section>{% endif %}
+  {% if others %}<section class="rental-part"><h2>{% translate "Other open reports about this" %}</h2><p class="help">{% translate "Your decision closes these too." %}</p><ul class="events">{% for other in others %}<li><p><strong>{{ other.get_reason_display }}</strong>, {{ other.reporter.display_name }}</p>{% if other.text %}{{ other.text|linebreaks }}{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+  <section class="rental-part narrow">
+    <h2>{% translate "Your decision" %}</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% if report.kind == "appeal" %}{% include "components/choices.html" with field=form.decision %}
+      {% else %}
+        {% if form.hide_it %}{% include "components/field.html" with field=form.hide_it %}{% endif %}
+        {% include "components/choices.html" with field=form.measure %}
+      {% endif %}
+      {% include "components/field.html" with field=form.reason %}
+      <button class="button" type="submit">{% translate "Save decision" %}</button>
+    </form>
+  </section>
+{% endblock %}

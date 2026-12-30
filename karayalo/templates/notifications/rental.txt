@@ -1,0 +1,16 @@
+{% load i18n %}{% autoescape off %}{{ subject }}
+
+{% blocktranslate with name=person.display_name %}Hello {{ name }},{% endblocktranslate %}
+
+{{ text }}
+{% if reason %}
+{% translate "Reason:" %} {{ reason }}
+{% endif %}
+{{ rental.title }}
+{% if rental.first_day == rental.last_day %}{{ rental.first_day|date:"l j F Y" }}{% else %}{% blocktranslate with first=rental.first_day|date:"l j F" last=rental.last_day|date:"l j F Y" %}{{ first }} to {{ last }}{% endblocktranslate %}{% endif %}
+{{ rental_url }}
+{% if settings_url %}
+{% translate "Choose which emails you get:" %}
+{{ settings_url }}
+{% endif %}
+{{ community.name }}{% endautoescape %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Check and confirm" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% if stage == "handover" %}{% translate "Confirm the handover" %}{% else %}{% translate "Confirm the return" %}{% endif %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <p>{% if stage == "handover" %}{% translate "Confirm only when the item has changed hands and looks like the photos." %}{% else %}{% translate "Confirm only when the item is back and you both agree about its condition." %}{% endif %}</p>
+    {% include "rentals/_record.html" %}
+    {% if earlier %}<h2>{% translate "At the handover" %}</h2>{% include "rentals/_record.html" with record=earlier %}{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Confirm" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back" %}</a></div>
+    </form>
+    <p>{% translate "Something is wrong?" %} <a href="{% url "rentals:problem" rental.public_id %}">{% translate "Report a problem" %}</a></p>
+  </div>
+{% endblock %}

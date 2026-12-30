@@ -1,0 +1,1 @@
+{% load i18n %}{% if first == last %}{{ first|date:"D j F Y" }}{% else %}{% blocktranslate with first=first|date:"D j F" last=last|date:"D j F Y" %}{{ first }} to {{ last }}{% endblocktranslate %}{% endif %}

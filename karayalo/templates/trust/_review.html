@@ -1,0 +1,5 @@
+{% load i18n %}<li class="review">
+  <p><strong>{{ review.get_rating_display }}</strong></p>
+  {% if review.text %}{{ review.text|linebreaks }}{% endif %}
+  <p class="help">{{ review.author.display_name }}, {{ review.written_at|date:"F Y" }}{% if review.author != user %} <a href="{% url "trust:report_review" review.pk %}">{% translate "Report" %}</a>{% endif %}</p>
+</li>

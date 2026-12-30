@@ -1,0 +1,2 @@
+{% load i18n %}<p>{% blocktranslate with when=user.deletion_requested_at|date:"j F" %}You asked on {{ when }}. We delete the account after seven days, or once your rentals and any open reports are finished. Your profile and items are hidden until then.{% endblocktranslate %}</p>
+<form method="post" action="{% url "accounts:keep" %}">{% csrf_token %}<button class="button" type="submit">{% translate "Keep my account" %}</button></form>

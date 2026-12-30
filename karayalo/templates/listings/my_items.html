@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block head_title %}{% translate "Your items" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Your items" %}</h1>
+  <p class="lead">{% translate "You choose the price, the deposit and who gets it." %}</p>
+  {% if items %}<a class="button" href="{% url "listings:new" %}">{% translate "List an item" %}</a>{% endif %}
+  <ul class="my-items">
+    {% for item in items %}
+      <li>
+        {% with photo=item.cover %}{% if photo %}<img src="{{ photo.small.url }}" width="96" height="96" alt="">{% endif %}{% endwith %}
+        <div>
+          <h2><a href="{% if item.status == "draft" %}{% url "listings:details" item.public_id %}{% else %}{{ item.get_absolute_url }}{% endif %}">{{ item }}</a></h2>
+          <p>{% if item.hidden_at %}{% translate "Hidden by a moderator" %}{% else %}{{ item.get_status_display }}{% endif %}{% if item.status != "draft" %}, {% if item.is_free %}{% translate "free to borrow" %}{% else %}{% blocktranslate with price=item.daily_price|money:item.currency %}{{ price }} a day{% endblocktranslate %}{% endif %}{% else %}, {{ item.category }}{% endif %}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if not items %}
+    <div class="empty">
+      {% include "components/icon.html" with name="camera" %}
+      <h2>{% translate "Nothing here yet" %}</h2>
+      <p>{% translate "Think of something you used once this year. A photo is all you need to start." %}</p>
+      <div class="actions"><a class="button" href="{% url "listings:new" %}">{% translate "List your first item" %}</a></div>
+    </div>
+  {% endif %}
+{% endblock %}

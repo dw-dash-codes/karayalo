@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Your account is suspended" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% if user.suspended_until %}{% blocktranslate with when=user.suspended_until|date:"j F Y" %}Your account is suspended until {{ when }}{% endblocktranslate %}{% else %}{% translate "Your account is banned" %}{% endif %}</h1>
+    <h2>{% translate "Reason" %}</h2>
+    <div class="prose">{{ user.suspension_reason|linebreaks }}</div>
+    <p class="notice">{% translate "Your profile and items are hidden, and you cannot list or rent." %} <a href="{% url "rentals:list" %}">{% translate "Finish a rental you have already started" %}</a></p>
+    <h2>{% translate "Appeal" %}</h2>
+    {% if can_appeal %}
+      <form method="post" novalidate>
+        {% csrf_token %}{% include "components/errors.html" %}
+        {% include "components/field.html" with field=form.text %}
+        <button class="button" type="submit">{% translate "Send appeal" %}</button>
+      </form>
+    {% else %}<p>{% translate "You already sent your appeal about this suspension. A moderator answers by email." %}</p>{% endif %}
+    <p>{% translate "You can still:" %} <a href="{% url "accounts:data" %}">{% translate "Download your data" %}</a></p>
+  </div>
+{% endblock %}

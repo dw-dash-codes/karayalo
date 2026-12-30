@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Block dates" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Block dates" %}</h1>
+  <p class="lead">{% blocktranslate %}Choose days when you need {{ item }} yourself. Nobody can rent it then.{% endblocktranslate %}</p>
+  <form class="narrow" method="post" novalidate>
+    {% csrf_token %}
+    <div class="date-pair">{% include "components/field.html" with field=form.start %}{% include "components/field.html" with field=form.end %}</div>
+    {{ form.non_field_errors }}
+    <div class="actions"><button class="button" type="submit">{% translate "Block these days" %}</button><a href="{{ item.get_absolute_url }}">{% translate "Back to the item" %}</a></div>
+  </form>
+  {% if blocks %}
+    <h2>{% translate "Blocked days" %}</h2>
+    <ul class="blocks">
+      {% for block in blocks %}<li><span>{% if block.first == block.last %}{{ block.first|date:"j F Y" }}{% else %}{% blocktranslate with first=block.first|date:"j F" last=block.last|date:"j F Y" %}{{ first }} to {{ last }}{% endblocktranslate %}{% endif %}</span><form method="post" action="{% url "listings:unblock_dates" item.public_id block.pk %}">{% csrf_token %}<button class="link-button">{% translate "Unblock" %}</button></form></li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% include "components/calendar.html" %}
+{% endblock %}

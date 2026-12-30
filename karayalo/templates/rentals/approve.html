@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Approve request" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate with name=rental.borrower.display_name %}Lend to {{ name }}?{% endblocktranslate %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    {% include "components/person.html" with person=rental.borrower %}
+    <p>{% translate "This reserves the days. Other requests for the same days are declined. The borrower sees where to meet." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Approve request" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

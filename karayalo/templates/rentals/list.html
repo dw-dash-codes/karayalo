@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Your rentals" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Your rentals" %}</h1>
+  {% if yours %}<h2>{% translate "Waiting for you" %}</h2>{% include "rentals/_rows.html" with rows=yours %}{% endif %}
+  {% if waiting %}<h2>{% translate "In progress" %}</h2>{% include "rentals/_rows.html" with rows=waiting %}{% endif %}
+  {% if finished %}<h2>{% translate "Past" %}</h2>{% include "rentals/_rows.html" with rows=finished %}
+    {% if page.has_other_pages %}
+      <nav class="actions" aria-label="{% translate "Pages" %}">
+        {% if page.has_previous %}<a class="button button-quiet" href="?page={{ page.previous_page_number }}">{% translate "Newer rentals" %}</a>{% endif %}
+        {% if page.has_next %}<a class="button button-quiet" href="?page={{ page.next_page_number }}">{% translate "Older rentals" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+  {% if not yours and not waiting and not finished %}
+    <div class="empty">
+      {% include "components/icon.html" with name="swap" %}
+      <h2>{% translate "Nothing here yet" %}</h2>
+      <p>{% translate "Requests you send and receive appear on this page." %}</p>
+      <div class="actions"><a class="button" href="{% url "listings:new" %}">{% translate "Rent something out" %}</a><a class="button button-quiet" href="{% url "listings:results" %}">{% translate "Find an item" %}</a></div>
+    </div>
+  {% endif %}
+{% endblock %}

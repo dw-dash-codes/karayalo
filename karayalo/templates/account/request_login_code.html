@@ -1,0 +1,13 @@
+{% extends "allauth/layouts/base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Welcome back" %}</h1>
+  <p class="lead">{% translate "We will email you a code. There is no password to remember." %}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}{{ redirect_field }}{{ form.non_field_errors }}
+    {% for field in form %}{% include "components/field.html" %}{% endfor %}
+    <div class="actions"><button class="button" type="submit">{% translate "Email me a code" %}</button></div>
+  </form>
+  <p>{% translate "New here?" %} <a href="{% url "account_signup" %}">{% translate "Create an account" %}</a></p>
+{% endblock %}

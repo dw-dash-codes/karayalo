@@ -1,0 +1,8 @@
+{% load i18n %}{% url "home" as home %}{% url "listings:results" as search %}{% url "listings:new" as new %}{% url "rentals:list" as rentals %}{% url "accounts:home" as account %}{% url "account_request_login_code" as sign_in %}
+<nav class="tabs" aria-label="{% translate "Quick links" %}">
+  <a href="{{ home }}"{% if request.path == home %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="home" %}{% translate "Home" %}</a>
+  <a href="{{ search }}"{% if request.path == search %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="search" %}{% translate "Find" %}</a>
+  <a class="tab-main" href="{{ new }}"{% if request.path == new %} aria-current="page"{% endif %}><span>{% include "components/icon.html" with name="plus" %}</span>{% translate "Rent out" %}</a>
+  <a href="{{ rentals }}"{% if request.path == rentals %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="swap" %}{% translate "Rentals" %}</a>
+  {% if user.is_authenticated %}<a href="{{ account }}"{% if request.path == account %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="person" %}{% translate "You" %}</a>{% else %}<a href="{{ sign_in }}"{% if request.path == sign_in %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="person" %}{% translate "Sign in" %}</a>{% endif %}
+</nav>

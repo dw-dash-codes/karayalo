@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Delete your account" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Delete your account?" %}</h1>
+    {% if user.is_staff %}
+      <p>{% translate "Moderators and operators cannot delete their account. Ask another operator to remove your role first." %}</p>
+      <a class="button" href="{% url "accounts:home" %}">{% translate "Back to your account" %}</a>
+    {% else %}
+      <p>{% blocktranslate %}Your profile and items are hidden at once, and your open requests end. We delete the account after {{ days }} days. Until then you can sign in and keep it.{% endblocktranslate %}</p>
+      <h2>{% translate "Deleted for good" %}</h2>
+      <ul class="plain-list"><li>{% translate "Your name, email, photo and area" %}</li><li>{% translate "Your items and their photos" %}</li><li>{% translate "Messages you sent, saved searches and blocks" %}</li><li>{% translate "Reviews about you" %}</li></ul>
+      <h2>{% translate "What stays" %}</h2>
+      <ul class="plain-list"><li>{% translate "Past rentals and reviews you wrote, under the name Former member" %}</li><li>{% translate "Handover and return photos, for 90 days after each rental" %}</li><li>{% translate "Reports and moderator decisions, for 24 months" %}</li></ul>
+      {% if rentals %}<div class="notice"><p>{% translate "We wait until these rentals are finished:" %}</p><ul>{% for rental in rentals %}<li><a href="{{ rental.get_absolute_url }}">{{ rental.title }}</a>, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</li>{% endfor %}</ul></div>{% endif %}
+      <p><a href="{% url "accounts:data" %}">{% translate "Download your data first" %}</a></p>
+      <form method="post">{% csrf_token %}<div class="actions"><button class="button" type="submit">{% translate "Delete my account" %}</button><a href="{% url "accounts:home" %}">{% translate "Keep it" %}</a></div></form>
+    {% endif %}
+  </div>
+{% endblock %}

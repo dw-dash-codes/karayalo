@@ -1,0 +1,9 @@
+{% load i18n %}<div class="owner">
+  {% if person.photo %}<img src="{{ person.photo.url }}" width="56" height="56" alt="">{% endif %}
+  <div>
+    <p>{% if person.is_member %}<a href="{{ person.get_absolute_url }}">{{ person.display_name }}</a>{% else %}{{ person.display_name }}{% endif %}</p>
+    {% if not person.deleted_at %}{% with rating=person.rating %}{% if rating.count %}<p>{% include "components/rating.html" with average=rating.average count=rating.count %}</p>{% endif %}{% endwith %}
+    <p class="help">{% blocktranslate with month=person.date_joined|date:"F Y" %}Joined {{ month }}.{% endblocktranslate %} {% include "components/history.html" %}</p>{% endif %}
+  </div>
+</div>
+{% if person.badges %}<ul class="badges" aria-label="{% translate "What was checked" %}">{% for badge in person.badges %}<li>{{ badge }}</li>{% endfor %}</ul>{% endif %}

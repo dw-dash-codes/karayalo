@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Report a problem" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Report a problem" %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <p>{% blocktranslate with name=community.name %}A moderator will read your report, the conversation and the photos. They can warn or suspend an account. {{ name }} cannot get money or items back.{% endblocktranslate %}</p>
+    <p>{% translate "If you are in danger, contact the police first." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Send report" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

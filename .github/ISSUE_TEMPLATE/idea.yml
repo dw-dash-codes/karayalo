@@ -1,0 +1,20 @@
+name: Idea
+description: Something that would make renting safer or simpler
+labels: [needs discussion]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does someone have today?
+      description: Say who has it, such as an owner, a borrower, a moderator or an operator.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would solve it?
+    validations: { required: true }
+  - type: textarea
+    id: trust
+    attributes:
+      label: Could someone misuse it?
+      description: Trust comes before growth here, so this question decides many ideas.

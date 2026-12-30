@@ -1,0 +1,12 @@
+{% extends "account/base_reauthenticate.html" %}
+{% load i18n %}
+{% block reauthenticate_content %}
+  <form method="post" action="{% url "account_request_reauthentication_code" %}" novalidate>
+    {% csrf_token %}{{ redirect_field }}{{ form.non_field_errors }}
+    <div class="field">
+      <label for="{{ form.recipient.id_for_label }}">{% translate "Send a code to" %}</label>
+      {{ form.recipient }}{{ form.recipient.errors }}
+    </div>
+    <button class="button" type="submit">{% translate "Email me a code" %}</button>
+  </form>
+{% endblock %}
