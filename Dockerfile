@@ -13,7 +13,7 @@ RUN uv run --no-sync python manage.py tailwind build \
     && uv sync --locked --no-dev \
     && rm -rf .django_tailwind_cli
 
-FROM python:3.12-slim-trixie
+FROM python:3.15-slim-trixie
 RUN useradd --uid 1000 --create-home app \
     && mkdir -p /data/media /data/private \
     && chown -R app:app /data
