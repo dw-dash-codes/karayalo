@@ -23,10 +23,8 @@ sudo ufw enable
 
 ## 2. Get Karaya Lo
 
-Copy the address from the green **Code** button of the repository, then:
-
 ```sh
-git clone PASTE_THE_ADDRESS_HERE karayalo
+git clone https://github.com/dw-dash-codes/karayalo.git
 cd karayalo
 cp deploy/env.example .env
 chmod 600 .env

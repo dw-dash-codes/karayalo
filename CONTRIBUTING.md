@@ -8,7 +8,7 @@ Found a security problem? Report it in private. [SECURITY.md](SECURITY.md) says 
 
 - **Small fix:** open a pull request.
 - **New feature or changed behaviour:** open an issue first, so that nobody builds something that does not fit. The [specification](docs/SPEC.md) says what version 1 includes and leaves out.
-- **Looking for something to do:** pick an issue labelled `good first issue` and say in a comment that you are working on it.
+- **Looking for something to do:** pick an issue labelled [`good first issue`](https://github.com/dw-dash-codes/karayalo/issues?q=is%3Aissue+state%3Aopen+label%3A%22good+first+issue%22) and say in a comment that you are working on it.
 
 We aim to answer every issue and pull request within three days.
 

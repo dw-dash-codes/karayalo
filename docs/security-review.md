@@ -43,7 +43,7 @@ Each fix has a test in `tests/test_security.py`, except the last one.
 | What | Why it matters | Plan |
 |---|---|---|
 | No outside review | The people who wrote the code miss their own mistakes | Ask for one before a public launch |
-| Photos of a hidden item still open for someone who saved the exact address | Moderators expect them to be gone | Public issue |
+| Photos of a hidden item still open for someone who saved the exact address | Moderators expect them to be gone | [Issue 13](https://github.com/dw-dash-codes/karayalo/issues/13) |
 | An operator with access to the server can read the whole database, including private messages | Members have to trust whoever runs their community | Say so in the privacy page. The template does. |
 | Messages between two people have no daily limit | One person can flood another. Blocking and reporting work, and only one email is sent until it is read. | Watch it during the pilot |
 | The Tailwind tool is downloaded without comparing its checksum | It runs while the image is built | Compare it once the tool supports this |

@@ -453,7 +453,7 @@ Contributors keep their copyright and sign off commits with a Developer Certific
 - Maintainers review all changes to sign-in, permissions, rental states and personal data with extra care.
 
 ### First public issues
-Only real work that is still open at publication. [first-issues.md](first-issues.md) holds the drafts: small ones for a first contribution, medium ones that need help, and two that need a discussion first.
+Only real work that is still open. The first 16 are [on GitHub](https://github.com/dw-dash-codes/karayalo/issues): small ones for a first contribution, medium ones that need help, and two that need a discussion first.
 
 Ideas for later: import listings from a spreadsheet, browser notifications, size guides by region, deployment guides for more hosts, deposit suggestions based on completed rentals, a public API, and a payment provider after legal review.
 

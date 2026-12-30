@@ -28,10 +28,10 @@ Karaya Lo never holds money. People pay each other when they meet. If something 
 
 You need [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). You do not need Python, Node.js or a database, because uv installs what is missing.
 
-Copy this repository's address from the green **Code** button, then run:
+Run these commands one after another:
 
 ```sh
-git clone PASTE_THE_ADDRESS_HERE karayalo
+git clone https://github.com/dw-dash-codes/karayalo.git
 cd karayalo
 cp .env.example .env
 uv sync
