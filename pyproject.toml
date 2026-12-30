@@ -35,7 +35,7 @@ dev = [
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
-addopts = "--basetemp=.tmp/pytest -m 'not browser'"
+addopts = "-m 'not browser'"
 markers = ["browser: needs a browser. Run with -m browser."]
 filterwarnings = ["error::DeprecationWarning:karayalo.*", "error::DeprecationWarning:config.*"]
 

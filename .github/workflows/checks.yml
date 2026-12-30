@@ -83,7 +83,7 @@ jobs:
       - name: The site answers over HTTPS
         run: |
           curl --fail --silent --show-error --insecure --retry 5 --retry-all-errors https://localhost/health/
-          curl --fail --silent --show-error --insecure https://localhost/ | grep "Rent it from someone nearby"
+          curl --fail --silent --show-error --insecure https://localhost/ | grep "Got extra? Rent it out"
       - name: A backup can be restored
         run: |
           docker compose exec -T app python manage.py create_operator operator@example.org

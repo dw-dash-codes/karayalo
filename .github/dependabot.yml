@@ -20,3 +20,7 @@ updates:
     directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    ignore:
+      # A new main version of PostgreSQL cannot read the old data folder. Moving needs a guide.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
