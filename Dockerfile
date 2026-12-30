@@ -1,6 +1,6 @@
 # Two steps: build the styles and collect files, then copy only what a server needs.
 
-FROM ghcr.io/astral-sh/uv:0.13-python3.12-trixie-slim AS build
+FROM ghcr.io/astral-sh/uv:0.14-python3.12-trixie-slim AS build
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
 COPY pyproject.toml uv.lock README.md LICENSE ./
