@@ -1,0 +1,10 @@
+{% load i18n money %}<li class="card">
+  <a href="{{ item.get_absolute_url }}{% if dates %}?start={{ start|date:"Y-m-d" }}&amp;end={{ end|date:"Y-m-d" }}{% endif %}">
+    <span class="card-photo">{% with photo=item.cover %}{% if photo %}<img src="{{ photo.small.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">{% endif %}{% endwith %}</span>
+    <h3>{{ item.title }}</h3>
+  </a>
+  <p class="card-price">{% if item.is_free %}{% translate "Free to borrow" %}{% else %}{% blocktranslate with price=item.daily_price|money:item.currency %}{{ price }} a day{% endblocktranslate %}{% endif %}</p>
+  <p>{% if item.deposit %}{% blocktranslate with deposit=item.deposit|money:item.currency %}{{ deposit }} deposit{% endblocktranslate %}{% else %}{% translate "No deposit" %}{% endif %}</p>
+  <p>{{ item.area }}{% if item.distance is not None %}, {% if item.distance < 1 %}{% translate "under 1 km" %}{% else %}{% blocktranslate with km=item.distance|floatformat:0 %}about {{ km }} km{% endblocktranslate %}{% endif %}{% endif %}</p>
+  <p>{{ item.owner.display_name }}, {% include "components/rating.html" with average=item.owner_rating count=item.owner_reviews %}</p>
+</li>

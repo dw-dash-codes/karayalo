@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block head_title %}{% translate "Saved searches" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Saved searches" %}</h1>
+    <p class="lead">{% translate "We email you when a newly listed item matches." %}</p>
+    {% for search in searches %}
+      <section class="panel">
+        {% with f=search.filters %}
+          <h2>{% if f.words %}{{ f.words }}{% elif f.category %}{{ f.category }}{% else %}{% translate "Any item" %}{% endif %}</h2>
+          <p>{% if f.words and f.category %}{{ f.category }}. {% endif %}{% if f.start %}{% blocktranslate with first=f.start|date:"j F Y" last=f.end|date:"j F Y" %}From {{ first }} to {{ last }}.{% endblocktranslate %} {% endif %}{% if f.distance %}{% blocktranslate with km=f.distance %}Within {{ km }} km.{% endblocktranslate %} {% endif %}{% if f.max_price is not None %}{% blocktranslate with price=f.max_price|money:community.currency %}Up to {{ price }} a day.{% endblocktranslate %}{% endif %}</p>
+        {% endwith %}
+        <div class="actions">
+          <a href="{% url "listings:results" %}?{{ search.query }}">{% translate "Search again" %}</a>
+          <form method="post" action="{% url "listings:delete_saved_search" search.saved.pk %}">{% csrf_token %}<button class="link-button">{% translate "Delete" %}</button></form>
+        </div>
+      </section>
+    {% empty %}
+      <p>{% translate "You have no saved searches. Search for something, then choose Save this search." %}</p>
+      <a class="button" href="{% url "listings:results" %}">{% translate "Search items" %}</a>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load i18n money %}<div class="record">
+  <p>{% blocktranslate with name=record.recorded_by.display_name when=record.recorded_at|date:"j F, H:i" %}Recorded by {{ name }} on {{ when }}.{% endblocktranslate %}
+    {% if record.confirmed_by %}{% blocktranslate with name=record.confirmed_by.display_name when=record.confirmed_at|date:"j F, H:i" %}Confirmed by {{ name }} on {{ when }}.{% endblocktranslate %}{% else %}{% translate "Confirmed by one person only." %}{% endif %}</p>
+  {% if record.recorder_settled or record.confirmer_settled %}<p>{% if record.stage == "handover" %}{% translate "Rent and deposit paid, according to:" %}{% else %}{% translate "Deposit given back, according to:" %}{% endif %} {% if record.recorder_settled %}{{ record.recorded_by.display_name }}{% endif %}{% if record.recorder_settled and record.confirmer_settled %}, {% endif %}{% if record.confirmer_settled %}{{ record.confirmed_by.display_name }}{% endif %}</p>{% endif %}
+  {% if record.notes %}<div class="prose">{{ record.notes|linebreaks }}</div>{% endif %}
+  <ul class="record-photos">
+    {% for photo in record.photos.all %}<li><a href="{% url "rentals:photo" rental.public_id photo.pk %}"><img src="{% url "rentals:photo" rental.public_id photo.pk %}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" alt="{% blocktranslate with number=forloop.counter stage=record.get_stage_display %}{{ stage }}, photo {{ number }}{% endblocktranslate %}"></a></li>{% empty %}<li>{% translate "The photos were deleted, because we keep them for 90 days after a rental ends." %}</li>{% endfor %}
+  </ul>
+</div>

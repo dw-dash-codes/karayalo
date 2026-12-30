@@ -1,0 +1,12 @@
+{% extends "allauth/layouts/base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Confirm that it is you" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Confirm that it is you" %}</h1>
+  <p class="lead">{% translate "This step protects your account if someone else is using your phone or computer." %}</p>
+  {% block reauthenticate_content %}{% endblock %}
+  {% if reauthentication_alternatives %}
+    <h2>{% translate "Other ways" %}</h2>
+    <ul>{% for alternative in reauthentication_alternatives %}<li><a class="inline-block py-2.5" href="{{ alternative.url }}">{{ alternative.description }}</a></li>{% endfor %}</ul>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block head_title %}{{ rental.title }}{% endblock %}
+{% block content %}
+  <h1>{{ rental.title }}</h1>
+  <p class="lead">{% include "components/dates.html" with first=rental.first_day last=rental.last_day %}. {{ rental.get_attention_display }}.</p>
+  <dl class="facts narrow">
+    <div><dt>{% translate "Owner" %}</dt><dd><a href="{% url "trust:person_detail" rental.owner.public_id %}">{{ rental.owner.display_name }}</a></dd></div>
+    <div><dt>{% translate "Borrower" %}</dt><dd><a href="{% url "trust:person_detail" rental.borrower.public_id %}">{{ rental.borrower.display_name }}</a></dd></div>
+    <div><dt>{% translate "State" %}</dt><dd>{{ rental.get_state_display }}{% if rental.days_late %}, {% blocktranslate count days=rental.days_late %}{{ days }} day late{% plural %}{{ days }} days late{% endblocktranslate %}{% endif %}</dd></div>
+    <div><dt>{% translate "Rent" %}</dt><dd>{{ rental.rent|money:rental.currency }}</dd></div>
+    <div><dt>{% translate "Deposit" %}</dt><dd>{{ rental.deposit|money:rental.currency }}</dd></div>
+    <div><dt>{% translate "Cost to replace" %}</dt><dd>{{ rental.replacement_value|money:rental.currency }}</dd></div>
+    <div><dt>{% translate "Condition listed" %}</dt><dd>{{ rental.get_condition_display }}</dd></div>
+  </dl>
+  <div class="prose">{{ rental.description|linebreaks }}</div>
+  {% for record in records %}<section class="rental-part"><h2>{{ record.get_stage_display }}</h2>{% include "rentals/_record.html" %}</section>{% endfor %}
+  <section class="rental-part"><h2>{% translate "History" %}</h2>{% include "rentals/_events.html" with for_moderator=True %}</section>
+  <section class="rental-part">
+    <h2>{% translate "Conversation" %}</h2>
+    {% if conversation is None %}<p>{% translate "Private. You can read it only when someone reports a problem with this rental." %}</p>
+    {% else %}<p class="help">{% translate "Both people can see in the history that you opened this." %}</p>{% include "rentals/_conversation.html" with for_moderator=True %}{% endif %}
+  </section>
+  <section class="rental-part narrow">
+    <h2>{% translate "Your decision" %}</h2>
+    <p>{% translate "This settles the rental. To warn or suspend someone, open their name at the top." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      <fieldset class="choices"><legend class="sr-only">{{ form.action.label }}</legend>{% for option in form.action %}<label>{{ option.tag }} {{ option.choice_label }}</label>{% endfor %}{{ form.action.errors }}</fieldset>
+      {% include "components/field.html" with field=form.note %}
+      <button class="button" type="submit">{% translate "Save decision" %}</button>
+    </form>
+  </section>
+{% endblock %}

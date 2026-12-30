@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Withdraw request" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Withdraw your request?" %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <p>{% translate "The owner can no longer approve it. You can ask again later." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      
+      <div class="actions"><button class="button" type="submit">{% translate "Withdraw request" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Keep it" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

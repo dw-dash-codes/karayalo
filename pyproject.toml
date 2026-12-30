@@ -1,0 +1,51 @@
+[project]
+name = "karayalo"
+version = "0.1.0"
+description = "Lets people in one community rent useful things from each other"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-allauth[mfa]>=65.23.4",
+    "django-anymail>=15.3",
+    "django-environ>=0.14.0",
+    "django-storages[s3]>=1.14.6",
+    "gunicorn>=27.0.1",
+    "pillow>=13",
+    "psycopg[binary]>=3.3.11",
+    "whitenoise>=6.12.0",
+]
+
+[dependency-groups]
+# Only needed while the styles are built.
+build = ["django-tailwind-cli>=4.13.0"]
+dev = [
+    { include-group = "build" },
+    "axe-playwright-python>=0.1.10",
+    "djlint>=1.55.1",
+    "pixeltable-pgserver>=0.7.2",
+    "pytest-django>=4.14.0",
+    "pytest-playwright>=0.10.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+addopts = "--basetemp=.tmp/pytest -m 'not browser'"
+markers = ["browser: needs a browser. Run with -m browser."]
+filterwarnings = ["error::DeprecationWarning:karayalo.*", "error::DeprecationWarning:config.*"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".tmp"]
+
+[tool.ruff.lint]
+select = ["B", "DJ", "E", "F", "I", "S", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"*/migrations/*" = ["E501"]

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load i18n humanize static %}
+{% block head_title %}{% translate "Got extra? Rent it out" %}{% endblock %}
+{% block body %}
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>{% translate "Got extra? Rent it out." %}</h1>
+        <p>{% translate "The suit you wore once, the tent in the store room, the speaker nobody plays. People near you need them for a day or two, and pay you for it." %}</p>
+        <div class="hero-actions">
+          <a class="button" href="{% url "listings:new" %}">{% translate "List your item" %}</a>
+          <a class="button button-quiet" href="{% url "listings:results" %}">{% translate "Find something" %}</a>
+        </div>
+        <ul class="checks">
+          <li>{% translate "Free to list" %}</li>
+          <li>{% translate "You hold the deposit" %}</li>
+          <li>{% translate "You choose who rents" %}</li>
+        </ul>
+      </div>
+      <div class="mosaic">
+        <img src="{% static "img/photos/tent.webp" %}" width="1000" height="667" alt="{% translate "A tent by a campfire" %}">
+        <img src="{% static "img/photos/suit.webp" %}" width="1000" height="1500" alt="{% translate "A suit on a stand" %}">
+        <img src="{% static "img/photos/speaker.webp" %}" width="1000" height="750" alt="{% translate "A portable speaker with lights" %}">
+        <img src="{% static "img/photos/drill.webp" %}" width="1000" height="593" alt="{% translate "A cordless drill" %}">
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-tint">
+    <div class="wrap">
+      <h2>{% translate "What do you need?" %}</h2>
+      <form class="search-row mt-4" action="{% url "listings:results" %}" role="search">
+        <label class="sr-only" for="home-words">{% translate "What do you need?" %}</label>
+        <input id="home-words" type="search" name="words" maxlength="100" placeholder="{% translate "Suit, tent, drill" %}">
+        <button class="button" type="submit">{% translate "Search" %}</button>
+      </form>
+      <ul class="kinds" tabindex="0" aria-label="{% translate "Categories" %}">
+        {% for category in categories %}<li><a href="{% url "listings:results" %}?category={{ category.slug }}"><img src="{% static category.photo %}" width="160" height="160" alt="" loading="lazy">{{ category.name }}</a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  {% if items %}
+    <section class="band">
+      <div class="wrap">
+        <div class="heading"><h2>{% if near_name %}{% translate "Close to you" %}{% else %}{% translate "Just listed" %}{% endif %}</h2><a class="more" href="{% url "listings:results" %}{% if near_name %}?sort=nearest{% endif %}">{% translate "See all items" %}</a></div>
+        <form method="post" action="{% url "listings:set_near" %}" class="near-home" data-locate>
+          {% csrf_token %}<input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="next" value="{% url "home" %}">
+          <p>{% if near_name %}{% blocktranslate %}Closest first, measured from {{ near_name }}.{% endblocktranslate %}{% elif place_known %}{% translate "Nothing is listed near you yet, so these are the newest items." %}{% else %}{% translate "Want to see what is close?" %}{% endif %} <button type="submit" class="link-button" hidden>{% if place_known %}{% translate "Update my location" %}{% else %}{% translate "Use my location" %}{% endif %}</button> <span role="status" data-failed="{% translate "Your browser did not share a location." %}"></span></p>
+        </form>
+        <ul class="cards">{% for item in items %}{% include "components/card.html" %}{% endfor %}</ul>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="band band-tint">
+    <div class="wrap earn-grid">
+      <div>
+        <h2>{% translate "What could yours earn?" %}</h2>
+        <p>{% translate "Set your own price and see. You keep all of it, because we take no fee." %}</p>
+      </div>
+      <form class="earn-card" data-earn data-currency="{{ community.currency_label }}">
+        <p class="earn-total"><output for="earn-price earn-days" data-total>{{ community.currency_label }} {{ community.example_earnings|intcomma }}</output> {% translate "a month" %}</p>
+        <label for="earn-price">{% translate "Your price a day" %} <strong data-price>{{ community.currency_label }} {{ community.example_daily_price|intcomma }}</strong></label>
+        <input id="earn-price" name="price" type="range" min="{{ community.example_price_step }}" max="{{ community.example_price_most }}" step="{{ community.example_price_step }}" value="{{ community.example_daily_price }}">
+        <label for="earn-days">{% translate "Days rented in a month" %} <strong data-days>4</strong></label>
+        <input id="earn-days" name="days" type="range" min="1" max="20" value="4">
+        <p class="help">{% translate "Your price times your days. It is not a promise that someone will book." %}</p>
+        <a class="button" href="{% url "listings:new" %}">{% translate "List it at your price" %}</a>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>{% translate "How renting out works" %}</h2>
+      <ol class="steps">
+        <li><h3>{% translate "Take a photo" %}</h3><p>{% translate "Show the whole thing, and any marks." %}</p></li>
+        <li><h3>{% translate "Set your price" %}</h3><p>{% translate "Choose the rent for a day and a refundable deposit." %}</p></li>
+        <li><h3>{% translate "Say yes or no" %}</h3><p>{% translate "See who is asking before you decide." %}</p></li>
+        <li><h3>{% translate "Get it back" %}</h3><p>{% translate "Check it, return the deposit and keep the rent." %}</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap trust-grid">
+      <img src="{% static "img/photos/handover.webp" %}" width="1000" height="1250" alt="{% translate "One person hands a box to another" %}" loading="lazy">
+      <div>
+        <h2>{% translate "You stay in control" %}</h2>
+        <ul class="promises">
+          <li>{% include "components/icon.html" with name="person" %}<div><h3>{% translate "You choose who" %}</h3><p>{% translate "Read reviews and past rentals before you say yes." %}</p></div></li>
+          <li>{% include "components/icon.html" with name="coin" %}<div><h3>{% translate "You hold a deposit" %}</h3><p>{% translate "You give it back when your item is back." %}</p></div></li>
+          <li>{% include "components/icon.html" with name="camera" %}<div><h3>{% translate "Photos both times" %}</h3><p>{% translate "You both confirm the condition at pickup and at return." %}</p></div></li>
+          <li>{% include "components/icon.html" with name="help" %}<div><h3>{% translate "Someone to ask" %}</h3><p>{% translate "A moderator looks at the photos if you disagree." %}</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {% if reviews %}
+    <section class="band">
+      <div class="wrap">
+        <h2>{% translate "What people say" %}</h2>
+        <ul class="quotes">{% for review in reviews %}<li><p>{% include "components/stars.html" with stars=review.rating %}</p><p>{{ review.text|truncatechars:140 }}</p><p class="help">{% blocktranslate with name=review.author.display_name item=review.rental.title %}{{ name }}, {{ item }}{% endblocktranslate %}</p></li>{% endfor %}</ul>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="band">
+    <div class="wrap split">
+      <h2>{% translate "How the money works" %}</h2>
+      <div class="prose">
+        <p>{% blocktranslate with name=community.name %}People pay each other when they meet. {{ name }} never holds your money.{% endblocktranslate %}</p>
+        <p>{% translate "If someone breaks the deal, a moderator can suspend their account but cannot get money or items back for you. So check the photos, meet in a public place and agree before you pay." %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="last-call">
+    <img src="{% static "img/photos/movie-night.webp" %}" width="1000" height="667" alt="" loading="lazy">
+    <div class="wrap">
+      <h2>{% translate "Someone needs it this weekend" %}</h2>
+      <p>{% translate "A projector in a cupboard earns nothing. In a garden, it makes the evening." %}</p>
+      <a class="button" href="{% url "listings:new" %}">{% translate "List your first item" %}</a>
+    </div>
+  </section>
+{% endblock %}
+{% block extra_body %}<script src="{% static "js/earn.js" %}" defer></script><script src="{% static "js/place.js" %}" type="module"></script>{% endblock %}

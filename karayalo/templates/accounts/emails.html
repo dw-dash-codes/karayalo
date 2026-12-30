@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Email choices" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Email choices" %}</h1>
+    <p>{% translate "We always email you about requests, approvals, cancellations, handovers, returns, overdue items, problems and decisions by moderators. Choose the rest:" %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Save choices" %}</button><a href="{% url "accounts:home" %}">{% translate "Cancel" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Your record" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate with name=other.display_name %}Waiting for {{ name }} to confirm{% endblocktranslate %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    {% include "rentals/_record.html" %}
+    <p>{% translate "If you recorded this by mistake, remove it. Its photos are deleted." %}</p>
+    <form method="post">{% csrf_token %}<div class="actions"><button class="button button-quiet" type="submit">{% translate "Remove record" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back to the rental" %}</a></div></form>
+  </div>
+{% endblock %}

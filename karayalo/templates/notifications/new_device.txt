@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=community.name %}New sign-in to your {{ name }} account{% endblocktranslate %}
+
+{% blocktranslate with name=person.display_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate %}Someone just signed in to your account using {{ device }}.{% endblocktranslate %}
+
+{% translate "If this was you, there is nothing to do. If not, sign out your other devices here and secure your email account:" %}
+{{ sessions_url }}
+
+{{ community.name }}{% endautoescape %}

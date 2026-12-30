@@ -1,0 +1,11 @@
+{% load i18n %}<div class="months">
+  {% for month in months %}
+    <table class="month">
+      <caption>{{ month.first|date:"F Y" }}</caption>
+      <thead><tr>{% for day in months.0.weeks.1 %}<th scope="col">{{ day.date|date:"D" }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for week in month.weeks %}<tr>{% for day in week %}{% if day is None %}<td></td>{% elif day.free %}<td class="day-free">{{ day.date.day }}</td>{% elif day.past %}<td class="day-past">{{ day.date.day }}</td>{% else %}<td class="day-taken"><s>{{ day.date.day }}</s><span class="sr-only"> {% translate "not free" %}</span></td>{% endif %}{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
+</div>

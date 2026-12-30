@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Report" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate %}Report {{ title }}{% endblocktranslate %}</h1>
+    <p>{% if kind == "message" %}{% translate "A moderator will read this message and the rest of your conversation. We do not tell the other person who reported them." %}{% else %}{% translate "A moderator will look at it. We do not tell the other person who reported them." %}{% endif %}</p>
+    <p>{% translate "If you are in danger, contact the police first." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% include "components/choices.html" with field=form.reason %}
+      {% include "components/field.html" with field=form.text %}
+      <div class="actions"><button class="button" type="submit">{% translate "Send report" %}</button><a href="{% if back == "accounts:home" %}{% url "accounts:home" %}{% else %}{{ back }}{% endif %}">{% translate "Back" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

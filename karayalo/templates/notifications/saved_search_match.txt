@@ -1,0 +1,14 @@
+{% load i18n money %}{% autoescape off %}{% blocktranslate with title=item.title %}New item for your search: {{ title }}{% endblocktranslate %}
+
+{% blocktranslate with name=person.display_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% translate "Someone listed an item that matches a search you saved:" %}
+
+{{ item.title }}, {{ item.area }}
+{% if item.is_free %}{% translate "Free to borrow" %}{% else %}{% blocktranslate with price=item.daily_price|money:item.currency %}{{ price }} a day{% endblocktranslate %}{% endif %}
+{{ item_url }}
+
+{% translate "To stop these emails, delete the saved search:" %}
+{{ searches_url }}
+
+{{ community.name }}{% endautoescape %}

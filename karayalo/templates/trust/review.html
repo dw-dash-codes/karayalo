@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Write a review" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate with name=other.display_name %}Review {{ name }}{% endblocktranslate %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <p>{% blocktranslate with name=other.display_name when=rental.review_deadline|date:"j F" %}{{ name }} sees your review once they have written theirs, or after {{ when }}. You cannot change it later.{% endblocktranslate %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% include "components/choices.html" with field=form.rating %}
+      {% include "components/field.html" with field=form.text %}
+      <div class="actions"><button class="button" type="submit">{% translate "Save review" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

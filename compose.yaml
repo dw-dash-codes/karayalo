@@ -1,0 +1,77 @@
+# Runs a community on one server. Follow docs/hosting.md.
+
+name: karayalo
+
+x-app: &app
+  build: .
+  image: karayalo
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  env_file: .env
+  environment:
+    DEBUG: "false"
+    DATABASE_URL: "postgres://karayalo:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/karayalo"
+    ALLOWED_HOSTS: "${DOMAIN:?Set DOMAIN in .env}"
+    CSRF_TRUSTED_ORIGINS: "https://${DOMAIN}"
+    SITE_URL: "https://${DOMAIN}"
+    TRUSTED_PROXY_COUNT: "1"
+    MEDIA_ROOT: /data/media
+    PRIVATE_MEDIA_ROOT: /data/private
+  volumes:
+    - media:/data/media
+    - private:/data/private
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: karayalo
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: karayalo
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U karayalo -d karayalo"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    <<: *app
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "deploy/healthy.py"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+
+  # Sends email and reminders, and deletes old data.
+  worker:
+    <<: *app
+    command: python manage.py run_jobs --loop
+    depends_on:
+      app: { condition: service_healthy }
+
+  # Gets the HTTPS certificate, serves item photos and passes everything else to the app.
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: "${DOMAIN}"
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Only the public photos. The private folder must never appear here.
+      - media:/srv/media:ro
+      - certificates:/data
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  database:
+  media:
+  private:
+  certificates:

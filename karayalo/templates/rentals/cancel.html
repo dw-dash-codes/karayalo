@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Cancel rental" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% if rental.handover_is_missing %}{% translate "Did the rental not take place?" %}{% else %}{% translate "Cancel this rental?" %}{% endif %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <p>{% translate "The days become free again, and the other person gets an email." %}</p>
+    {% if late %}<p class="notice">{% translate "The rental starts tomorrow or sooner, so this counts as a late cancellation. Your profile shows late cancellations once there are two in a year." %}</p>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Cancel rental" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Keep it" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

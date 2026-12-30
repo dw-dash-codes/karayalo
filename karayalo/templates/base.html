@@ -1,0 +1,65 @@
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block head_title %}{% endblock %}{% block title_suffix %} | {{ community.name }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{% translate "Rent useful things from people nearby, or lend what you rarely use." %}{% endblock %}">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="{% static "img/favicon.svg" %}" type="image/svg+xml">
+    <link rel="preload" href="{% static "fonts/rubik.woff2" %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static "fonts/figtree.woff2" %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static "css/app.css" %}">
+    {% if community.notice %}<meta name="robots" content="noindex">{% endif %}
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{% translate "Skip to main content" %}</a>
+    {% if community.notice %}<aside class="site-notice" aria-label="{% translate "Notice" %}"><p class="wrap">{{ community.notice }}</p></aside>{% endif %}
+    <header class="site-header">
+      <div class="wrap site-header-row">
+        <a class="wordmark" href="{% url "home" %}">{{ community.name }}</a>
+        <nav class="site-nav" aria-label="{% translate "Main" %}">
+          <a class="wide-only" href="{% url "listings:results" %}">{% translate "Search" %}</a>
+          {% if user.is_authenticated %}
+            <a class="wide-only" href="{% url "rentals:list" %}">{% translate "Rentals" %}</a>
+            <a class="wide-only" href="{% url "listings:my_items" %}">{% translate "Your items" %}</a>
+            <a class="wide-only" href="{% url "accounts:home" %}">{% translate "Account" %}</a>
+            <a class="button button-small" href="{% url "listings:new" %}">{% translate "List an item" %}</a>
+          {% else %}
+            <a href="{% url "account_request_login_code" %}">{% translate "Sign in" %}</a>
+            <a class="button button-small" href="{% url "account_signup" %}">{% translate "Join" %}</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      {% if messages %}
+        <div class="wrap messages" role="status">
+          {% for message in messages %}<p class="notice{% if message.level_tag == "error" %} notice-error{% endif %}">{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% block body %}
+        <div class="wrap page">{% block content %}{% endblock %}</div>
+      {% endblock %}
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer-row">
+        <div>
+          <p class="footer-line">{% translate "Got extra? Rent it out." %}</p>
+          <p>{% if community.area_name %}{% blocktranslate with name=community.name area=community.area_name %}{{ name }} serves {{ area }}.{% endblocktranslate %}{% else %}{{ community.name }}{% endif %}</p>
+        </div>
+        <ul>
+          <li><a href="{% url "listings:new" %}">{% translate "List an item" %}</a></li>
+          <li><a href="{% url "listings:results" %}">{% translate "Find an item" %}</a></li>
+          {% if community.terms_url %}<li><a href="{{ community.terms_url }}">{% translate "Terms" %}</a></li>{% endif %}
+          {% if community.privacy_url %}<li><a href="{{ community.privacy_url }}">{% translate "Privacy" %}</a></li>{% endif %}
+          {% if community.contact_email %}<li><a href="mailto:{{ community.contact_email }}">{% translate "Contact" %}</a></li>{% endif %}
+          {% if source_code_url %}<li><a href="{{ source_code_url }}">{% translate "Source code" %}</a></li>{% endif %}
+        </ul>
+      </div>
+    </footer>
+    {% block tabs %}{% include "components/tabs.html" %}{% endblock %}
+    {% block extra_body %}{% endblock %}
+  </body>
+</html>

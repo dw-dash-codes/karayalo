@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=community.name %}Confirm your email for {{ name }}{% endblocktranslate %}{% endautoescape %}

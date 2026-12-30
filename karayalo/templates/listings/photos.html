@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "Photos" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Photos" %}</h1>
+  <p class="lead">{% translate "The first photo appears in search results." %}</p>
+  <ul class="photo-list">
+    {% for photo in photos %}
+      <li>
+        <img src="{{ photo.small.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ photo.alt }}">
+        <form method="post">
+          {% csrf_token %}
+          <div class="field"><label for="description-{{ photo.pk }}">{% translate "What it shows (optional)" %}</label><input id="description-{{ photo.pk }}" name="description" maxlength="120" value="{{ photo.description }}"></div>
+          <div class="photo-actions">
+            <button class="link-button" name="action" value="describe-{{ photo.pk }}">{% translate "Save description" %}</button>
+            {% if not forloop.first %}<button class="link-button" name="action" value="first-{{ photo.pk }}">{% translate "Make first" %}</button>{% endif %}
+            <button class="link-button" name="action" value="remove-{{ photo.pk }}">{% translate "Remove" %}</button>
+          </div>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if photos|length < max %}
+    <form class="narrow" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}{% include "components/field.html" with field=form.photos %}
+      <button class="button button-quiet" name="action" value="add" data-busy="{% translate "Uploading photos" %}">{% translate "Add photos" %}</button>
+    </form>
+  {% endif %}
+  <div class="actions"><a class="button" href="{% if item.status == "draft" %}{% url "listings:details" item.public_id %}{% else %}{{ item.get_absolute_url }}{% endif %}">{% if item.status == "draft" %}{% translate "Continue to details" %}{% else %}{% translate "Done" %}{% endif %}</a></div>
+{% endblock %}
+{% block extra_body %}<script src="{% static "js/photos.js" %}" defer></script>{% endblock %}

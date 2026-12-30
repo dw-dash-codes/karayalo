@@ -1,0 +1,15 @@
+{% extends "allauth/layouts/base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Create an account" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Create your account" %}</h1>
+  <p class="lead">{% translate "One account for renting out and for renting. We will email you a code to confirm your address." %}</p>
+  {% if community.signup_mode == "approval" %}<p class="notice">{% translate "A moderator approves each new person, so there may be a short wait." %}</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}{{ redirect_field }}{{ form.non_field_errors }}
+    {% for field in form %}{% include "components/field.html" %}{% endfor %}
+    {% if community.terms_url or community.privacy_url %}<p class="help">{% translate "Please read these before you join:" %}{% if community.terms_url %} <a href="{{ community.terms_url }}">{% translate "Terms" %}</a>{% endif %}{% if community.privacy_url %} <a href="{{ community.privacy_url }}">{% translate "Privacy" %}</a>{% endif %}</p>{% endif %}
+    <div class="actions"><button class="button" type="submit">{% translate "Create account" %}</button></div>
+  </form>
+  <p>{% translate "Already joined?" %} <a href="{% url "account_request_login_code" %}">{% translate "Sign in" %}</a></p>
+{% endblock %}

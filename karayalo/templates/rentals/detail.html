@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n money %}
+{% block head_title %}{{ rental.title }}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+  <h1>{{ rental.title }}</h1>
+  <p class="lead">{% include "components/dates.html" with first=rental.first_day last=rental.last_day %}. {% if lending %}{% blocktranslate with name=other.display_name %}You are lending to {{ name }}.{% endblocktranslate %}{% else %}{% blocktranslate with name=other.display_name %}You are borrowing from {{ name }}.{% endblocktranslate %}{% endif %}</p>
+
+  {% if rental.item_is_late and rental.state == "approved" %}<p class="notice">{% if lending %}{% translate "The person before has not brought the item back yet. Tell the next borrower what you know." %}{% else %}{% translate "The person before you has not brought the item back yet. If you cancel, it does not count against you." %}{% endif %}</p>{% endif %}
+  {% if rental.attention == "problem" and rental.state == "approved" %}<p class="notice">{% translate "A problem was reported. A moderator will look at it." %}</p>{% endif %}
+
+  {% if other.is_suspended and rental.closed_at is None %}<p class="notice">{% blocktranslate with name=other.display_name %}{{ name }}’s account is suspended. They can still sign in to finish this rental. If something is wrong, report a problem.{% endblocktranslate %}</p>{% endif %}
+
+  <section class="step{% if step.yours %} step-yours{% endif %}">
+    <h2>{{ step.title }}</h2>
+    {% if step.text %}<p>{{ step.text }}</p>{% endif %}
+    {% if step.deadline %}<p>{% if step.yours %}{% blocktranslate with when=step.deadline|date:"l j F, H:i" %}Please do this by {{ when }}.{% endblocktranslate %}{% else %}{% blocktranslate with when=step.deadline|date:"l j F, H:i" %}The request ends on {{ when }} if nobody answers.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    {% if step.actions %}<div class="actions">{% for label, link in step.actions %}<a class="{% if forloop.first %}button{% if not step.yours %} button-quiet{% endif %}{% endif %}" href="{{ link }}">{{ label }}</a>{% endfor %}</div>{% endif %}
+  </section>
+
+  <div class="rental">
+    <div>
+      <section id="conversation">
+        <h2>{% translate "Conversation" %}</h2>
+        {% include "rentals/_conversation.html" with can_report=user.is_member %}
+        {% if can_message %}
+          <form method="post" action="#conversation" novalidate>
+            {% csrf_token %}{% include "components/errors.html" %}
+            {% include "components/field.html" with field=form.text %}
+            <button class="button button-quiet" type="submit">{% translate "Send message" %}</button>
+          </form>
+          <p class="aside">{% translate "Meet in a public place, check the item, and pay only at the handover." %}</p>
+        {% endif %}
+      </section>
+    </div>
+    <div>
+      {% if rental.meeting_place and rental.state != "cancelled" %}
+        <section><h2>{% translate "Where to meet" %}</h2><div class="prose">{{ rental.meeting_place|linebreaks }}</div></section>
+      {% endif %}
+      <section>
+        <h2>{% translate "Cost" %}</h2>
+        {% include "components/sums.html" with days=rental.length rent=rental.rent deposit=rental.deposit total=rental.total currency=rental.currency %}
+        {% if rental.closed_at is None %}<p class="help">{% translate "Agreed when the request was sent. Later changes to the item do not affect it." %}</p>{% endif %}
+      </section>
+      <section>
+        <h2>{% if lending %}{% translate "The borrower" %}{% else %}{% translate "The owner" %}{% endif %}</h2>
+        {% include "components/person.html" with person=other %}
+        {% if other.is_active %}<p class="actions">{% if is_blocked %}<a href="{% url "accounts:blocked" %}">{% translate "You blocked them" %}</a>{% else %}<a href="{% url "accounts:block" other.public_id %}">{% translate "Block" %}</a>{% endif %}{% if user.is_member %}<a href="{% url "trust:report_person" other.public_id %}">{% translate "Report" %}</a>{% endif %}</p>{% endif %}
+      </section>
+      <section>
+        <h2>{% translate "The item" %}</h2>
+        <p>{{ rental.get_condition_display }}.{% if rental.area %} {{ rental.area }}.{% endif %}</p>
+        <div class="prose">{{ rental.description|linebreaks }}</div>
+        {% if rental.listing and lending or rental.listing.status == "active" %}<p><a href="{{ rental.listing.get_absolute_url }}">{% translate "See the item page" %}</a></p>{% endif %}
+      </section>
+    </div>
+  </div>
+
+  {% if my_review or their_review %}
+    <section class="rental-part">
+      <h2>{% translate "Reviews" %}</h2>
+      <ul class="reviews">{% if their_review %}{% include "trust/_review.html" with review=their_review %}{% endif %}{% if my_review %}{% include "trust/_review.html" with review=my_review %}{% endif %}</ul>
+      {% if my_review.hidden_at %}<p class="help">{% translate "A moderator hid your review." %}</p>{% elif my_review and not my_review.is_visible %}<p class="help">{% if my_review.visible_from %}{% blocktranslate with name=other.display_name when=my_review.visible_from|date:"j F" %}Only you can see your review. It appears when {{ name }} writes one, or on {{ when }}.{% endblocktranslate %}{% else %}{% translate "Only you can see your review until the moderator decides." %}{% endif %}</p>{% endif %}
+    </section>
+  {% endif %}
+  {% for record in records %}<section class="rental-part"><h2>{{ record.get_stage_display }}</h2>{% include "rentals/_record.html" %}</section>{% endfor %}
+  <section class="rental-part">
+    <h2>{% translate "History" %}</h2>
+    {% include "rentals/_events.html" %}
+    {% if rental.can_report_problem %}<p><a href="{% url "rentals:problem" rental.public_id %}">{% translate "Report a problem" %}</a></p>{% endif %}
+  </section>
+{% endblock %}

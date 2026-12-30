@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Decline request" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate with name=rental.borrower.display_name %}Decline {{ name }}’s request?{% endblocktranslate %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Decline request" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back" %}</a></div>
+    </form>
+  </div>
+{% endblock %}

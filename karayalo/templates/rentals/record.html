@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static money %}
+{% block head_title %}{% translate "Record" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% if stage == "handover" %}{% translate "Record the handover" %}{% else %}{% translate "Record the return" %}{% endif %}</h1>
+    <p class="lead">{{ rental.title }}, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</p>
+    <p>{% if stage == "handover" %}{% translate "Do this together when you meet. The photos show what the item looked like before the rental." %}{% else %}{% translate "Do this together when you meet. Take the same photos as at the handover, so that they are easy to compare." %}{% endif %}</p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit" data-busy="{% translate "Uploading photos" %}">{% translate "Save record" %}</button><a href="{{ rental.get_absolute_url }}">{% translate "Back" %}</a></div>
+    </form>
+  </div>
+{% endblock %}
+{% block extra_body %}<script src="{% static "js/photos.js" %}" defer></script>{% endblock %}

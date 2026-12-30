@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Block" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% blocktranslate with name=person.display_name %}Block {{ name }}?{% endblocktranslate %}</h1>
+    <p>{% translate "You will not see each other’s items while signed in, and neither of you can send requests or messages. Open requests between you end now. We do not tell them." %}</p>
+    {% if rentals %}
+      <div class="notice"><p>{% translate "These rentals stay open, and you can write to each other until they end. If you do not want to meet, cancel the rental first." %}</p><ul>{% for rental in rentals %}<li><a href="{{ rental.get_absolute_url }}">{{ rental.title }}</a>, {% include "components/dates.html" with first=rental.first_day last=rental.last_day %}</li>{% endfor %}</ul></div>
+    {% endif %}
+    <form method="post">{% csrf_token %}<div class="actions"><button class="button" type="submit">{% blocktranslate with name=person.display_name %}Block {{ name }}{% endblocktranslate %}</button><a href="{% url "accounts:home" %}">{% translate "Do not block" %}</a></div></form>
+    <p>{% translate "Did they break a rule?" %} <a href="{% url "trust:report_person" person.public_id %}">{% translate "Report them" %}</a></p>
+  </div>
+{% endblock %}

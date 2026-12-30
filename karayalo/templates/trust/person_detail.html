@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ person.display_name }}{% endblock %}
+{% block content %}
+  <h1>{{ person.display_name }}</h1>
+  <dl class="facts narrow">
+    <div><dt>{% translate "Account" %}</dt><dd>{% if person.is_suspended %}{% if person.suspended_until %}{% blocktranslate with when=person.suspended_until|date:"j F Y, H:i" %}Suspended until {{ when }}{% endblocktranslate %}{% else %}{% translate "Banned" %}{% endif %}{% elif person.deletion_requested_at %}{% translate "Asked for deletion" %}{% elif person.is_member %}<a href="{{ person.get_absolute_url }}">{% translate "Open, see the profile" %}</a>{% else %}{% translate "Waiting for approval" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Email" %}</dt><dd>{{ person.email }}</dd></div>
+    <div><dt>{% translate "Joined" %}</dt><dd>{{ person.date_joined|date:"j F Y" }}</dd></div>
+    <div><dt>{% translate "Rentals" %}</dt><dd>{% include "components/history.html" %}</dd></div>
+    <div><dt>{% translate "Rating" %}</dt><dd>{% with rating=person.rating %}{% include "components/rating.html" with average=rating.average count=rating.count %}{% endwith %}</dd></div>
+  </dl>
+  <section class="rental-part">
+    <h2>{% translate "What moderators did" %}</h2>
+    <ul class="events">{% for entry in history %}<li><p><strong>{{ entry.get_action_display }}</strong>{% if entry.target %} ({{ entry.target }}){% endif %}, {{ entry.actor.display_name }}</p><p class="help">{{ entry.at|date:"j F Y, H:i" }}</p>{% if entry.reason %}{{ entry.reason|linebreaks }}{% endif %}</li>{% empty %}<li><p>{% translate "Nothing so far." %}</p></li>{% endfor %}</ul>
+  </section>
+  {% if reports %}
+    <section class="rental-part">
+      <h2>{% translate "Reports" %}</h2>
+      <ul class="events">{% for report in reports %}<li><p>{% if report.handled_at %}{{ report.get_kind_display }}{% else %}<a href="{% url "trust:report_detail" report.pk %}">{{ report.get_kind_display }}</a>{% endif %}, {{ report.get_reason_display|default:_("appeal") }}. {% if not report.handled_at %}{% translate "Open" %}{% elif report.led_to_action %}{% translate "Led to action" %}{% else %}{% translate "No action" %}{% endif %}</p><p class="help">{{ report.made_at|date:"j F Y" }}</p></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if hidden %}
+    <section class="rental-part narrow">
+      <h2>{% translate "Hidden content" %}</h2>
+      <form method="post" action="{% url "trust:show_again" person.public_id %}">
+        {% csrf_token %}
+        <fieldset class="choices"><legend>{% translate "Show again" %}</legend>{% for row in hidden %}<label><input type="radio" name="thing" value="{{ row.kind }}-{{ row.thing.pk }}"> <span>{{ row.label }}: {% if row.kind == "listing" %}{{ row.thing.title }}{% else %}{{ row.thing.text|truncatechars:80 }}{% endif %}</span></label>{% endfor %}</fieldset>
+        <div class="field"><label for="show-reason">{% translate "Reason" %}</label><input id="show-reason" name="reason" maxlength="500" required></div>
+        <button class="button button-quiet" type="submit">{% translate "Show again" %}</button>
+      </form>
+    </section>
+  {% endif %}
+  <section class="rental-part narrow">
+    <h2>{% translate "Act on this account" %}</h2>
+    <p>{% translate "A suspension hides their profile and items, ends open requests and cancels rentals that have not started." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}{% include "components/errors.html" %}
+      {% include "components/choices.html" with field=form.measure %}
+      {% include "components/field.html" with field=form.reason %}
+      <button class="button" type="submit">{% translate "Save" %}</button>
+    </form>
+  </section>
+{% endblock %}

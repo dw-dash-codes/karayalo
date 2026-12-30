@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Download your data" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Download your data" %}</h1>
+    <p>{% translate "You get a ZIP file with your profile, items, photos, rentals, messages you sent, reviews and settings. The text is in one JSON file that any text editor can open." %}</p>
+    <p>{% translate "The file contains private details, so keep it somewhere safe." %}</p>
+    <form method="post">{% csrf_token %}<div class="actions"><button class="button" type="submit">{% translate "Download my data" %}</button><a href="{% url "accounts:home" %}">{% translate "Back" %}</a></div></form>
+  </div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "Edit your profile" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Edit your profile" %}</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="actions"><button class="button" type="submit">{% translate "Save profile" %}</button><a href="{% url "accounts:home" %}">{% translate "Cancel" %}</a></div>
+    </form>
+  </div>
+{% endblock %}
+{% block extra_body %}<script src="{% static "js/photos.js" %}" defer></script>{% endblock %}

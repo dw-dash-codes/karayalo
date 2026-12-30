@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Blocked people" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Blocked people" %}</h1>
+    <p>{% translate "You do not see each other’s items while signed in, and you cannot send each other requests or messages. An item already reserved or on loan is the exception. To block someone, open their profile or a rental with them." %}</p>
+    <ul class="blocks">{% for block in blocks %}<li><span>{{ block.blocked.display_name }}</span><form method="post" action="{% url "accounts:unblock" block.blocked.public_id %}">{% csrf_token %}<button class="link-button" type="submit" aria-label="{% blocktranslate with name=block.blocked.display_name %}Unblock {{ name }}{% endblocktranslate %}">{% translate "Unblock" %}</button></form></li>{% empty %}<li>{% translate "You have not blocked anyone." %}</li>{% endfor %}</ul>
+    <a href="{% url "accounts:home" %}">{% translate "Back to your account" %}</a>
+  </div>
+{% endblock %}

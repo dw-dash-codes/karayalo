@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Waiting for approval" %}{% endblock %}
+{% block content %}
+  <div class="narrow">
+    <h1>{% translate "Your account is waiting for approval" %}</h1>
+    <p>{% blocktranslate with name=community.name %}{{ name }} checks each new person by hand. You can use this page once a moderator approves you.{% endblocktranslate %}</p>
+    <a class="button" href="{% url "accounts:home" %}">{% translate "Go to your account" %}</a>
+  </div>
+{% endblock %}

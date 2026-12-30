@@ -1,0 +1,5 @@
+{% load i18n money %}<dl class="sums">
+  <div><dt>{% blocktranslate count days=days %}Rent for {{ days }} day{% plural %}Rent for {{ days }} days{% endblocktranslate %}</dt><dd>{{ rent|money:currency }}</dd></div>
+  <div><dt>{% if lending %}{% translate "Deposit, which you give back" %}{% else %}{% translate "Deposit, returned to you" %}{% endif %}</dt><dd>{{ deposit|money:currency }}</dd></div>
+  <div class="sums-total"><dt>{% if lending %}{% translate "You collect" %}{% else %}{% translate "You bring" %}{% endif %}</dt><dd>{{ total|money:currency }}</dd></div>
+</dl>

@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{{ subject }}
+
+{% blocktranslate with name=person.display_name %}Hello {{ name }},{% endblocktranslate %}
+
+{{ text }}
+{% if reason %}
+{% translate "Reason:" %} {{ reason }}
+{% endif %}
+{{ link }}
+
+{{ community.name }}{% endautoescape %}

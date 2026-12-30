@@ -1,0 +1,6 @@
+{% extends "account/email/base_message.txt" %}{% load i18n %}{% block content %}{% blocktranslate with name=community.name %}Use this code to confirm your email address for {{ name }}:{% endblocktranslate %}
+
+{{ code }}
+
+{% translate "Enter it on the page you have open. It works for 15 minutes." %}
+{% translate "If you did not ask for it, you can ignore this email." %}{% endblock content %}

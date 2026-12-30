@@ -1,0 +1,9 @@
+{% load i18n %}<ol class="conversation">
+  {% for message in conversation %}
+    <li{% if message.sender == user %} class="mine"{% endif %}>
+      <p class="help">{% if message.sender == user %}{% translate "You" %}{% else %}{{ message.sender.display_name }}{% endif %}, <time datetime="{{ message.sent_at|date:"c" }}">{{ message.sent_at|date:"j F, H:i" }}</time></p>
+      {% if message.hidden_at and not for_moderator %}<p>{% translate "A moderator hid this message." %}</p>{% else %}{{ message.text|linebreaks }}{% if message.hidden_at %}<p class="help">{% translate "Hidden from both people." %}</p>{% elif can_report and message.sender != user %}<p class="help"><a href="{% url "trust:report_message" message.pk %}">{% translate "Report" %}</a></p>{% endif %}{% endif %}
+    </li>
+  {% empty %}<li>{% translate "No messages. We delete them 12 months after a rental ends." %}</li>
+  {% endfor %}
+</ol>

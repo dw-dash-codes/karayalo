@@ -1,0 +1,21 @@
+{% extends "usersessions/base_manage.html" %}
+{% load i18n humanize devices %}
+{% block head_title %}{% translate "Signed-in devices" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Signed-in devices" %}</h1>
+  <p class="lead">{% translate "If you do not recognise a device, sign out everywhere else." %}</p>
+  <ul>
+    {% for session in sessions %}
+      <li class="panel">
+        <h2>{{ session.user_agent|device_name }}</h2>
+        <p>{% if session.is_current %}{% translate "This device" %}{% else %}{% blocktranslate with time=session.last_seen_at|naturaltime %}Last used {{ time }}{% endblocktranslate %}{% endif %}</p>
+        <p class="help">{% blocktranslate with date=session.created_at|date:"j F Y" ip=session.ip %}Signed in on {{ date }} from {{ ip }}{% endblocktranslate %}</p>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if session_count > 1 %}
+    <form method="post" action="{% url "usersessions_list" %}">{% csrf_token %}<button class="button" type="submit">{% translate "Sign out other devices" %}</button></form>
+  {% else %}
+    <p>{% translate "You are not signed in anywhere else." %}</p>
+  {% endif %}
+{% endblock %}

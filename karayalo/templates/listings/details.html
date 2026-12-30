@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "Item details" %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static "vendor/maplibre/maplibre-gl.css" %}">{% endblock %}
+{% block content %}
+  <div class="narrow">
+    {% if item.status == "draft" %}<p class="stage">{% translate "Step 2 of 2" %}</p>{% endif %}
+    <h1>{% if item.status == "draft" %}{% translate "Set your price" %}{% else %}{% translate "Edit details" %}{% endif %}</h1>
+    <p class="category-line">{% blocktranslate with category=item.category %}Category: {{ category }}{% endblocktranslate %} <a href="{% url "listings:category" item.public_id %}">{% translate "Change" %}</a> <a href="{% url "listings:photos" item.public_id %}">{% translate "Edit photos" %}</a></p>
+    {% if form.errors %}<p class="notice notice-error" role="alert">{% translate "Some answers need another look. They are marked below." %}</p>{% endif %}
+    <form method="post" novalidate data-item-form data-currency="{{ community.currency_label }}">
+      {% csrf_token %}{{ form.non_field_errors }}
+      <fieldset><legend>{% translate "The item" %}</legend>{% for field in form.about_fields %}{% include "components/field.html" %}{% endfor %}</fieldset>
+      <fieldset>
+        <legend>{% blocktranslate with currency=community.currency_label %}Money, in {{ currency }}{% endblocktranslate %}</legend>
+        {% for field in form.money_fields %}{% include "components/field.html" %}{% endfor %}
+        <p class="aside" role="status" hidden data-example>{% translate "Example, 3 days:" %} <span data-rent></span> {% translate "rent" %} + <span data-deposit></span> {% translate "refundable deposit" %}</p>
+      </fieldset>
+      <fieldset><legend>{% translate "Time" %}</legend>{% for field in form.time_fields %}{% include "components/field.html" %}{% endfor %}</fieldset>
+      <fieldset data-place data-map-script="{% static "vendor/maplibre/maplibre-gl.mjs" %}" data-map-worker="{% static "vendor/maplibre/maplibre-gl-worker.mjs" %}" data-centre="{{ community.map_longitude }},{{ community.map_latitude }}">
+        <legend>{% translate "Place" %}</legend>
+        {% include "components/field.html" with field=form.area %}
+        {{ form.latitude }}{{ form.longitude }}
+        <p>{% translate "Add a point so people can see how far away you are. We round it to about one kilometre." %}</p>
+        <div class="actions" hidden data-place-buttons>
+          <button type="button" class="button button-quiet" data-open-map>{% translate "Choose on a map" %}</button>
+          <button type="button" class="button button-quiet" data-locate-me>{% translate "Use my location" %}</button>
+        </div>
+        <div class="map" hidden data-map></div>
+        <p role="status" data-place-status data-set="{% translate "Point added." %}" data-tap="{% translate "Tap the map near your place." %}" data-failed="{% translate "Your browser did not share a location. Choose on the map instead." %}" data-map-failed="{% translate "The map could not load. You can still list the item with only an area name." %}"></p>
+      </fieldset>
+      <div class="actions">
+        <button class="button" type="submit">{% if item.status == "active" %}{% translate "Save changes" %}{% else %}{% translate "Save and list it" %}{% endif %}</button>
+        {% if item.status == "paused" %}<button class="button button-quiet" type="submit" name="keep_paused" value="1">{% translate "Save, keep it paused" %}</button>{% endif %}
+      </div>
+    </form>
+  </div>
+{% endblock %}
+{% block extra_body %}<script src="{% static "js/place.js" %}" type="module"></script><script src="{% static "js/item-form.js" %}" defer></script>{% endblock %}
